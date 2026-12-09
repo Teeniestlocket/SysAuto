@@ -20,6 +20,8 @@ loans.csv needs these five columns, with dates written as YYYY-MM-DD:
 
 loan_id,borrower_name,item_name,due_date,returned
 1,Sam Patel,Laptop,2026-11-27,no
+<img width="477" height="28" alt="image" src="https://github.com/user-attachments/assets/7b4d8e78-bc49-4603-9ecf-8648b5ef1d9d" />
+
 
 returned is yes once the item is back. Anything else counts as not returned.
 
@@ -32,12 +34,16 @@ returned is yes once the item is back. Anything else counts as not returned.
 The script checks against today's date. For a repeatable demo, open tracker.py and change this line near the top:
 
 ```CHECK_DATE = date(2026, 11, 30)```
+<img width="231" height="30" alt="image" src="https://github.com/user-attachments/assets/a6017be9-1576-447f-972a-f74effbe5554" />
+
 
 ***Expected output***
 
 With the sample loans.csv and CHECK_DATE = date(2026, 11, 30), the screen shows:
 
 ```Read 4 rows, 1 overdue, 1 bad row(s)```
+<img width="399" height="28" alt="image" src="https://github.com/user-attachments/assets/19500540-1f81-4197-ab2d-da7ecca585d6" />
+
 
 overdue_report.csv contains one row (loan 1, 3 days overdue) and tracker.log records the bad date for loan 4 plus the summary line.
 
@@ -61,3 +67,11 @@ A loan is missing from the report	| It may be marked yes in returned, not yet du
 The days overdue look wrong	| Check CHECK_DATE in tracker.py is None (today) or the date you intended
 KeyError when running	| The CSV header is missing one of the five column names, or has a spelling mistake
 No module named pytest | Run pip install pytestQ
+
+# Setting up pytest
+To setup pytest, start off by doing ```pip install pytest``` in your virtual environment, IDE or onto your device
+
+Once thats done, you can then run the test file by typing ```pytest test_tracker.py``` into your terminal
+
+That then runs the test_tracker.py file, which should output all 5 tests as successful
+<img width="1588" height="234" alt="image" src="https://github.com/user-attachments/assets/2363b512-38d8-46a8-932e-25d07a13233c" />
