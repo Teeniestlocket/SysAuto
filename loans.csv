@@ -1,0 +1,5 @@
+loan_id,borrower_name,item_name,due_date,returned
+1,Sam Patel,Laptop,2026-11-27,no
+2,Lee Wong,Camera,2026-11-30,no
+3,Ana Cruz,Headset,2026-11-20,yes
+4,Tom Reid,Charger,31/13/2026,no
