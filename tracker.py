@@ -1,66 +1,47 @@
-"""Equipment Loan Overdue Tracker.
+# Equipment Loan Overdue Tracker.
 
-Reads loans.csv, finds equipment that is overdue, and writes
-overdue_report.csv and tracker.log.
+# Reads loans.csv, finds overdue items, and writes overdue_report.csv
+# and tracker.log.
 
-Usage:
-    python tracker.py
-    python tracker.py --run-date 2026-11-30
-"""
+# Run with:  python tracker.py
 
-import argparse
+
 import csv
 import logging
-import sys
 from datetime import date, datetime
 
 INPUT_FILE = "loans.csv"
 REPORT_FILE = "overdue_report.csv"
 LOG_FILE = "tracker.log"
 
-REQUIRED_COLUMNS = ["loan_id", "borrower_name", "item_name", "due_date", "returned"]
-REPORT_COLUMNS = ["loan_id", "borrower_name", "item_name", "due_date", "days_overdue"]
+# Leave as None to use today's date.
+# For a repeatable demo, change it to date(2026, 11, 30).
+CHECK_DATE = None
 
 
 def days_overdue(due_date, today):
-    """Return how many days after the due date it is today (negative = not yet due)."""
+    #How many days after the due date it is today.
     return (today - due_date).days
 
 
-def parse_date(text):
-    """Turn 'YYYY-MM-DD' into a date. Return None if it is not a real date."""
-    try:
-        return datetime.strptime((text or "").strip(), "%Y-%m-%d").date()
-    except ValueError:
-        return None
-
-
-def read_loans(path):
-    """Read the loan file. Raise FileNotFoundError or ValueError if it is unusable."""
-    with open(path, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        missing = [c for c in REQUIRED_COLUMNS if c not in (reader.fieldnames or [])]
-        if missing:
-            raise ValueError("Missing column(s): " + ", ".join(missing))
-        return list(reader)
-
-
 def find_overdue(rows, today):
-    """Check each row. Return (overdue_rows, bad_row_count)."""
-    overdue = []
+    #Check each row. Return the overdue items and the number of bad rows.
+    overdue = [] #empty list 
     bad_rows = 0
+
     for row in rows:
-        if (row.get("returned") or "").strip().lower() == "yes":
+        if row["returned"].strip().lower() == "yes": #lowercase and strips spaces for easier comparison, returns yes or no values based on returned key
             continue  # returned items are ignored
 
-        due = parse_date(row.get("due_date"))
-        if due is None:
+        try:
+            due = datetime.strptime(row["due_date"], "%Y-%m-%d").date()# retrieves and converts csv date column to date object, formats then calls for data
+        except ValueError:
             bad_rows += 1
-            logging.warning("Bad date for loan %s", row.get("loan_id"))
-            continue  # skip this row and carry on with the rest
+            logging.warning("Bad date for loan %s", row["loan_id"])
+            continue  # skip this row and carry on
 
         late = days_overdue(due, today)
-        if late > 0:  # due today (0 days) is not overdue
+        if late > 0:  # due today is 0 days late, so not overdue, if overdue, append to the list of overdue items with relevant information
             overdue.append(
                 {
                     "loan_id": row["loan_id"],
@@ -70,60 +51,38 @@ def find_overdue(rows, today):
                     "days_overdue": late,
                 }
             )
-    overdue.sort(key=lambda r: r["days_overdue"], reverse=True)
+
     return overdue, bad_rows
 
 
-def write_report(overdue, path):
-    """Write the overdue loans to a CSV report."""
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=REPORT_COLUMNS)
-        writer.writeheader()
-        writer.writerows(overdue)
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(description="Find overdue equipment loans.")
-    parser.add_argument("--input", default=INPUT_FILE, help="loan CSV file")
-    parser.add_argument("--output", default=REPORT_FILE, help="report CSV file")
-    parser.add_argument("--run-date", help="date to check against (YYYY-MM-DD), default today")
-    args = parser.parse_args(argv)
-
+def main(path=INPUT_FILE):
     logging.basicConfig(
         filename=LOG_FILE,
         level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(message)s",
+        format="%(asctime)s %(levelname)s %(message)s", # configures the logging format to include timestamp, log type, message and filename
     )
-
-    if args.run_date:
-        today = parse_date(args.run_date)
-        if today is None:
-            logging.error("Invalid --run-date: %s", args.run_date)
-            print("Error: --run-date must be a real date in YYYY-MM-DD format")
-            return 1
-    else:
-        today = date.today()
+    today = CHECK_DATE or date.today() # uses today unless date is set in CHECK_DATE variable
 
     try:
-        rows = read_loans(args.input)
+        with open(path, newline="") as f:
+            rows = list(csv.DictReader(f)) # opens the csv and reads the data in list format
     except FileNotFoundError:
-        logging.error("%s not found", args.input)
-        print("Error: " + args.input + " not found")
-        return 1
-    except ValueError as err:
-        logging.error("%s: %s", args.input, err)
-        print("Error: " + str(err))
-        return 1
+        logging.error("%s not found", path)
+        print("Error: " + path + " not found") # no file found
+        return
 
-    overdue, bad_rows = find_overdue(rows, today)
-    write_report(overdue, args.output)
+    overdue, bad_rows = find_overdue(rows, today) # recieves results to put in report file
 
-    summary = "Read %d rows, %d overdue, %d bad row(s)" % (len(rows), len(overdue), bad_rows)
+    with open(REPORT_FILE, "w", newline="") as f:# creates report file
+        columns = ["loan_id", "borrower_name", "item_name", "due_date", "days_overdue"] # creates a list containing the column headings for the report.
+        writer = csv.DictWriter(f, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(overdue) #writes column headings and overdue items to the report file
+
+    summary = "Read %d rows, %d overdue, %d bad row(s)" % (len(rows), len(overdue), bad_rows) # counts the number of rows read, overdue items and bad rows and formats them into a string and creates a summary message
     logging.info(summary)
-    print(summary)
-    print("Report written to " + args.output)
-    return 0
+    print(summary) #logs the summary message to the log file and prints it to the console
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main() #runs script 
