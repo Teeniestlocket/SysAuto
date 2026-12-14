@@ -13,7 +13,7 @@ from datetime import date, datetime
 INPUT_FILE = "loans.csv"
 REPORT_FILE = "overdue_report.csv"
 LOG_FILE = "tracker.log"
-DATE_FORMATS = ["%Y-%m-%d", "%d/%m/%Y"]#changes format of date accepted from loans.csv to either YYYY-MM-DD or DD/MM/YYYY
+DATE_FORMATS = ["%Y-%m-%d", "%Y/%m/%d", "%d/%m/%Y", "%d-%m-%Y"]#changes format of date accepted from loans.csv to either YYYY-MM-DD or DD/MM/YYYY
 
 # Leave as None to use today's date.
 # For a repeatable demo, change it to date(2026, 11, 30).
@@ -56,7 +56,7 @@ def find_overdue(rows, today):
                     "item_name": row["item_name"],
                     "due_date": row["due_date"],
                     "days_overdue": late,
-                }
+                }   
             )
 
     return overdue, bad_rows
