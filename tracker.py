@@ -13,6 +13,7 @@ from datetime import date, datetime
 INPUT_FILE = "loans.csv"
 REPORT_FILE = "overdue_report.csv"
 LOG_FILE = "tracker.log"
+DATE_FORMATS = ["%Y-%m-%d", "%d/%m/%Y"]#changes format of date accepted from loans.csv to either YYYY-MM-DD or DD/MM/YYYY
 
 # Leave as None to use today's date.
 # For a repeatable demo, change it to date(2026, 11, 30).
@@ -23,6 +24,13 @@ def days_overdue(due_date, today):
     #How many days after the due date it is today.
     return (today - due_date).days
 
+def parse_date(text):#turn text into a date object, returns None if the text is not a valid date in any of the formats specified in DATE_FORMATS
+    for date_format in DATE_FORMATS:
+        try:
+            return datetime.strptime(text.strip(), date_format).date()
+        except ValueError:
+            pass  # not this format, try the next one
+    return None
 
 def find_overdue(rows, today):
     #Check each row. Return the overdue items and the number of bad rows.
@@ -33,12 +41,11 @@ def find_overdue(rows, today):
         if row["returned"].strip().lower() == "yes": #lowercase and strips spaces for easier comparison, returns yes or no values based on returned key
             continue  # returned items are ignored
 
-        try:
-            due = datetime.strptime(row["due_date"], "%Y-%m-%d").date()# retrieves and converts csv date column to date object, formats then calls for data
-        except ValueError:
-            bad_rows += 1
-            logging.warning("Bad date for loan %s", row["loan_id"])
-            continue  # skip this row and carry on
+        due = parse_date(row["due_date"]) #checks due date column for date in valid format
+        if due is None:
+                bad_rows += 1
+                logging.warning("Bad date for loan %s", row["loan_id"])
+                continue
 
         late = days_overdue(due, today)
         if late > 0:  # due today is 0 days late, so not overdue, if overdue, append to the list of overdue items with relevant information
