@@ -16,7 +16,7 @@ tracker.log | Log file created by tracker.py showing the steps its taken and res
 ***Input Format***
 
 
-loans.csv needs these five columns, with dates written as either DD-MM-YYYY or YYYY-MM-DD:
+loans.csv needs these five columns, with dates written as YYYY/MM/DD, DD/MM/YYYY or YYYY-MM-DD, DD-MM-YYYY:
 
 loan_id,borrower_name,item_name,due_date,returned
 1,Sam Patel,Laptop,2026-11-27,no
