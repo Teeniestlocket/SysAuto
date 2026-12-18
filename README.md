@@ -74,4 +74,5 @@ To setup pytest, start off by doing ```pip install pytest``` in your virtual env
 Once thats done, you can then run the test file by typing ```pytest test_tracker.py``` into your terminal
 
 That then runs the test_tracker.py file, which should output all 5 tests as successful
-<img width="1588" height="234" alt="image" src="https://github.com/user-attachments/assets/2363b512-38d8-46a8-932e-25d07a13233c" />
+<img width="1498" height="184" alt="image" src="https://github.com/user-attachments/assets/75d5a5e7-5419-435f-be02-e9046febc3b0" />
+
