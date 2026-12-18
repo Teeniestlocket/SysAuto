@@ -65,7 +65,7 @@ A missing loans.csv stops the run with a clear message and no report.
 Error: loans.csv not found | Run the script from the folder that contains loans.csv
 A loan is missing from the report	| It may be marked yes in returned, not yet due, or have a bad date (see tracker.log)
 The days overdue look wrong	| Check CHECK_DATE in tracker.py is None (today) or the date you intended
-KeyError when running	| The CSV header is missing one of the five column names, or has a spelling mistake
+Error: loans.csv is missing column(s):	| The CSV header is missing one of the five column names, or has a spelling mistake
 No module named pytest | Run pip install pytestQ
 
 # Setting up pytest
